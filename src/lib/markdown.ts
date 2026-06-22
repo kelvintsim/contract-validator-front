@@ -10,13 +10,24 @@ export function renderMarkdown(src: string): string {
   return DOMPurify.sanitize(raw);
 }
 
-/** Build a same-origin proxied download URL for a Dify output file. */
+/**
+ * Resolve a downloadable URL for a Dify output file.
+ *
+ * Dify Cloud returns public, pre-signed **HTTPS** URLs (on upload.dify.ai) — link
+ * to those directly; they need no auth and proxying them only risks the rewrite
+ * mangling the encoded query. HTTP or relative URLs (self-hosted Dify) still go
+ * through the proxy to dodge mixed-content / add auth.
+ */
 export function fileDownloadUrl(file: DifyOutputFile): string | null {
   const url = file.url;
   if (!url) return null;
+  if (/^https:\/\//i.test(url)) return url;
   return `/api/_file?url=${encodeURIComponent(url)}`;
 }
 
 export function fileDisplayName(file: DifyOutputFile, fallback = "report"): string {
-  return file.filename || file.name || `${fallback}.${file.extension || "docx"}`;
+  const raw = file.filename || file.name || `${fallback}.${(file.extension || "docx").replace(/^\./, "")}`;
+  // Dify can return names containing slashes; strip path separators for a safe
+  // download filename.
+  return raw.replace(/[/\\]+/g, "-");
 }
