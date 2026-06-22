@@ -1,7 +1,9 @@
 // Vercel Edge Function — same-origin proxy to the Dify Service API.
 //
-// The browser never talks to Dify directly. It calls /api/<dify-path> and this
-// function forwards to <base>/<dify-path>, injecting `Authorization: Bearer <key>`.
+// The browser never talks to Dify directly. It calls /api/<dify-path>; a rewrite
+// in vercel.json routes every /api/* request here as /api/proxy?__path=<dify-path>
+// (a statically-named function is always detected, unlike a catch-all filename).
+// This function forwards to <base>/<dify-path>, injecting `Authorization: Bearer <key>`.
 //
 // Base URL + key come from request headers (x-dify-base / x-dify-key) so attendees
 // can configure their own instance from the UI. They fall back to env vars
@@ -43,9 +45,16 @@ function resolveKey(req: Request): string | null {
 
 export default async function handler(req: Request): Promise<Response> {
   const url = new URL(req.url);
+  const params = url.searchParams;
 
-  // Everything after "/api/" is the Dify path.
-  const difyPath = url.pathname.replace(/^\/api\/?/, "");
+  // The Dify path comes from the `__path` query param injected by the rewrite,
+  // falling back to the literal pathname after /api/ (e.g. local `vercel dev`).
+  const difyPath = (params.get("__path") ?? url.pathname.replace(/^\/api\/?/, "")).replace(
+    /^\/+/,
+    "",
+  );
+  params.delete("__path");
+  const search = params.toString();
 
   const base = resolveBase(req);
   const key = resolveKey(req);
@@ -66,7 +75,7 @@ export default async function handler(req: Request): Promise<Response> {
   // blocked by mixed-content / lack auth if fetched from the browser directly.
   let targetUrl: string;
   if (difyPath === "_file") {
-    const fileUrl = url.searchParams.get("url");
+    const fileUrl = params.get("url");
     if (!fileUrl) {
       return Response.json({ error: "missing_url" }, { status: 400 });
     }
@@ -74,7 +83,7 @@ export default async function handler(req: Request): Promise<Response> {
       ? fileUrl
       : `${base.replace(/\/v1$/, "")}${fileUrl.startsWith("/") ? "" : "/"}${fileUrl}`;
   } else {
-    targetUrl = `${base}/${difyPath}${url.search}`;
+    targetUrl = `${base}/${difyPath}${search ? `?${search}` : ""}`;
   }
 
   const headers = new Headers();
