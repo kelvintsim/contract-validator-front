@@ -1,0 +1,1 @@
+{"root":["./vite.config.ts","./vite-dev-proxy.ts","./api/[...path].ts"],"version":"5.9.3"}
