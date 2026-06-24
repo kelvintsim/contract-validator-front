@@ -24,9 +24,6 @@ const REVIEW_MODULE_OPTS: Option[] = [
   { label: "Financial Terms", zh: "财务条款" },
   { label: "Intellectual Property", zh: "知识产权" },
   { label: "Technical Terms", zh: "技术条款" },
-  { label: "Confidentiality Clause", zh: "保密条款" },
-  { label: "Liability for Breach of Contract", zh: "违约责任" },
-  { label: "Dispute Resolution", zh: "争议解决" },
 ];
 
 const REVIEW_PERSPECTIVE_OPTS: Option[] = [
@@ -37,7 +34,6 @@ const REVIEW_PERSPECTIVE_OPTS: Option[] = [
 const REVIEWER_ROLE_OPTS: Option[] = [
   { label: "Finance", zh: "财务" },
   { label: "Legal", zh: "法务" },
-  { label: "Project Manager", zh: "项目经理" },
   { label: "Technical Director", zh: "技术总监" },
   { label: "Compliance Officer", zh: "合规专员" },
 ];

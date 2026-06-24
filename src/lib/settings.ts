@@ -8,16 +8,17 @@ const KEY_BASE = "dify.apiBase";
 const KEY_APP_KEY = "dify.appKey";
 const KEY_USER = "dify.user";
 
-const DEFAULT_BASE = "https://api.dify.ai/v1";
-
 export interface Settings {
   apiBase: string;
   appKey: string;
 }
 
+// No pre-filled default: the user enters the base URL themselves (the field shows
+// a greyed-out sample as a placeholder). The proxy needs an explicit value, so a
+// silent default could mask a misconfiguration.
 export function loadSettings(): Settings {
   return {
-    apiBase: localStorage.getItem(KEY_BASE) ?? DEFAULT_BASE,
+    apiBase: localStorage.getItem(KEY_BASE) ?? "",
     appKey: localStorage.getItem(KEY_APP_KEY) ?? "",
   };
 }
