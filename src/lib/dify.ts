@@ -63,7 +63,6 @@ export interface RunInputs {
   review_module: string;
   review_perspective: string;
   reviewer_role: string;
-  reference_materials?: DifyFileInput[];
 }
 
 /** §4.2 Start the workflow run (streaming). Returns the live SSE Response. */

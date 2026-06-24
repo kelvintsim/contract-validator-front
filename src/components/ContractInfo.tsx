@@ -2,9 +2,7 @@ import { useState } from "react";
 import { Card } from "./Card";
 import { StatusBadge } from "./StatusBadge";
 import { REVIEW_MODULE, REVIEW_PERSPECTIVE, REVIEWER_ROLE } from "../lib/mappings";
-import { uploadFile } from "../lib/dify";
-import { getUserId } from "../lib/settings";
-import type { ContractItem, DifyFileInput, WorkflowStatus } from "../lib/types";
+import type { ContractItem, WorkflowStatus } from "../lib/types";
 import type { RunInputs } from "../lib/dify";
 
 interface Props {
@@ -47,28 +45,8 @@ export function ContractInfo({ contract, status, canRun, onRun }: Props) {
   const [reviewModule, setReviewModule] = useState(REVIEW_MODULE[0].value);
   const [perspective, setPerspective] = useState(REVIEW_PERSPECTIVE[0].value);
   const [role, setRole] = useState(REVIEWER_ROLE[0].value);
-  const [refFiles, setRefFiles] = useState<DifyFileInput[]>([]);
-  const [refNames, setRefNames] = useState<string[]>([]);
-  const [uploadingRef, setUploadingRef] = useState(false);
 
   const running = status === "RUNNING" || status === "AWAITING_HUMAN";
-
-  const addReference = async (files: FileList) => {
-    setUploadingRef(true);
-    try {
-      const user = getUserId();
-      for (const file of Array.from(files)) {
-        const uploaded = await uploadFile(file, user);
-        setRefFiles((prev) => [
-          ...prev,
-          { type: "document", transfer_method: "local_file", upload_file_id: uploaded.id },
-        ]);
-        setRefNames((prev) => [...prev, file.name]);
-      }
-    } finally {
-      setUploadingRef(false);
-    }
-  };
 
   const run = () => {
     if (!contract) return;
@@ -81,7 +59,6 @@ export function ContractInfo({ contract, status, canRun, onRun }: Props) {
       review_module: reviewModule,
       review_perspective: perspective,
       reviewer_role: role,
-      ...(refFiles.length ? { reference_materials: refFiles } : {}),
     });
   };
 
@@ -135,31 +112,6 @@ export function ContractInfo({ contract, status, canRun, onRun }: Props) {
                 options={REVIEW_PERSPECTIVE}
               />
               <Select label="Reviewer Role" value={role} onChange={setRole} options={REVIEWER_ROLE} />
-            </div>
-
-            <div className="mt-3">
-              <label className="text-xs font-medium text-slate-600">
-                Reference Materials (optional)
-              </label>
-              <input
-                type="file"
-                multiple
-                accept=".pdf,.doc,.docx,.txt"
-                disabled={running}
-                onChange={(e) => {
-                  if (e.target.files?.length) void addReference(e.target.files);
-                  e.target.value = "";
-                }}
-                className="mt-1 block w-full text-xs text-slate-500 file:mr-2 file:rounded file:border-0 file:bg-slate-200 file:px-2 file:py-1 file:text-xs"
-              />
-              {uploadingRef && <p className="mt-1 text-xs text-slate-400">Uploading…</p>}
-              {refNames.length > 0 && (
-                <ul className="mt-1 text-xs text-slate-500">
-                  {refNames.map((n, i) => (
-                    <li key={i}>• {n}</li>
-                  ))}
-                </ul>
-              )}
             </div>
           </div>
         </div>
